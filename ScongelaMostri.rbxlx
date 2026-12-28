@@ -722,10 +722,9 @@ local function bake(mesh): MeshPart?
 	part.CanQuery = false
 	part.CastShadow = false
 	part.Material = Enum.Material.SmoothPlastic
-	local center = bounds(mesh)
-	part:SetAttribute("Ox", center.X)
-	part:SetAttribute("Oy", center.Y)
-	part:SetAttribute("Oz", center.Z)
+	pcall(function()
+		part.DoubleSided = true
+	end)
 	return part
 end
 
@@ -738,7 +737,13 @@ function Visuals.Prepare()
 			cache[name] = {}
 			for slot, mesh in pairs(slots) do
 				if mesh.v and #mesh.v >= 9 and mesh.i and #mesh.i >= 3 then
-					cache[name][slot] = bake(mesh)
+					local baked = nil
+					local meshOk = pcall(function()
+						baked = bake(mesh)
+					end)
+					if meshOk then
+						cache[name][slot] = baked
+					end
 				end
 			end
 		end
@@ -792,7 +797,7 @@ local function fromCache(model: Model, key: string, colors, mutation: string): b
 	for slot, template in pairs(slots) do
 		local piece = template:Clone()
 		piece.Name = slot
-		piece.CFrame = CFrame.new(piece:GetAttribute("Ox") or 0, piece:GetAttribute("Oy") or 0, piece:GetAttribute("Oz") or 0)
+		piece.CFrame = CFrame.new()
 		paint(piece, slot, colors, mutation)
 		piece.Parent = model
 	end
@@ -809,11 +814,7 @@ local function accessory(model: Model, key: string, color: Color3, lift: Vector3
 	piece.Name = key
 	piece.Color = color
 	piece.Material = Enum.Material.SmoothPlastic
-	piece.CFrame = CFrame.new(
-		(piece:GetAttribute("Ox") or 0) + lift.X,
-		(piece:GetAttribute("Oy") or 0) + lift.Y,
-		(piece:GetAttribute("Oz") or 0) + lift.Z
-	)
+	piece.CFrame = CFrame.new(lift.X, lift.Y, lift.Z)
 	piece.Parent = model
 end
 
@@ -900,7 +901,7 @@ function Visuals.MakeTree(): Model?
 		piece.Name = slot
 		piece.Color = color
 		piece.Material = Enum.Material.SmoothPlastic
-		piece.CFrame = CFrame.new(piece:GetAttribute("Ox") or 0, piece:GetAttribute("Oy") or 0, piece:GetAttribute("Oz") or 0)
+		piece.CFrame = CFrame.new()
 		piece.Parent = model
 		return piece
 	end
@@ -984,7 +985,7 @@ local storeOk = false
 local function template()
 	return {
 		schema = 1,
-		coins = 15,
+		coins = 80,
 		level = 1,
 		melted = 0,
 		farm = 1,
@@ -1539,9 +1540,6 @@ local function step(player: Player, session, dt: number)
 	local farm = data.farm or data.level
 	local meltTime = Config.MeltTime(farm, data.flame)
 	local auto = farm >= 3
-	if session.holding and not nearPlot(player, session.plot) then
-		session.holding = false
-	end
 	local cost = Config.BlockCost(income, farm, data.rebirths)
 	local active = session.holding or auto
 	if active and data.coins >= cost then
@@ -1788,7 +1786,7 @@ local function bindRemotes()
 
 	remotes.MeltStart.OnServerEvent:Connect(function(player)
 		local session = sessionOf(player)
-		if session and nearPlot(player, session.plot) then
+		if session then
 			session.holding = true
 		end
 	end)
@@ -2473,9 +2471,37 @@ for _, name in ipairs({
 end
 
 local Ui = require(script.Ui)
-local Visuals = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Visuals"))
-Visuals.Prepare()
 local view = Ui.Mount(player:WaitForChild("PlayerGui"), remotes)
+
+local focusPoint = nil
+local function frameBase()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	if not focusPoint then
+		local world = workspace:FindFirstChild("Mondo")
+		if not world then
+			return
+		end
+		local sum = Vector3.zero
+		local count = 0
+		for _, descendant in ipairs(world:GetDescendants()) do
+			if descendant:IsA("BasePart") and descendant:GetAttribute("Ice") and descendant:GetAttribute("Owner") == player.UserId then
+				sum += descendant.Position
+				count += 1
+			end
+		end
+		if count == 0 then
+			return
+		end
+		focusPoint = sum / count
+	end
+	local flat = Vector3.new(focusPoint.X, 0, focusPoint.Z)
+	local outward = if flat.Magnitude > 1 then flat.Unit else Vector3.zAxis
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = CFrame.lookAt(focusPoint + Vector3.new(0, 11, 0) + outward * 22, focusPoint + Vector3.new(0, 1.4, 0))
+end
 
 local holding = false
 local function setHolding(on)
@@ -2580,6 +2606,7 @@ RunService.RenderStepped:Connect(function()
 			end
 		end
 	end
+	frameBase()
 end)
 
 local gotFull = false
@@ -2606,7 +2633,6 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Format = require(ReplicatedStorage.Shared.Format)
-local Visuals = require(ReplicatedStorage.Shared.Visuals)
 
 local Ui = {}
 
@@ -2722,24 +2748,24 @@ function Ui.Mount(playerGui, remotes)
 
 	local hint = label(gui, "Tieni premuto sul ghiaccio, o sul pulsante.", 16, Color3.new(1, 1, 1), Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 	hint.AnchorPoint = Vector2.new(0.5, 1)
-	hint.Position = UDim2.new(0.5, 0, 1, -188)
+	hint.Position = UDim2.new(0.5, 0, 1, -88)
 	hint.Size = UDim2.new(0.9, 0, 0, 24)
 	hint.TextStrokeTransparency = 0.4
 
 	local melt = Instance.new("TextButton")
 	melt.Name = "Sciogli"
 	melt.AnchorPoint = Vector2.new(0.5, 1)
-	melt.Position = UDim2.new(0.5, 0, 1, -22)
-	melt.Size = UDim2.fromOffset(148, 148)
+	melt.Position = UDim2.new(0.5, 0, 1, -16)
+	melt.Size = UDim2.new(0.92, 0, 0, 64)
 	melt.BackgroundColor3 = Color3.fromRGB(255, 122, 64)
 	melt.TextColor3 = Color3.new(1, 1, 1)
 	melt.Font = Enum.Font.GothamBlack
 	melt.TextSize = 22
-	melt.Text = "SCIOLGI"
+	melt.Text = "TIENI PREMUTO"
 	melt.AutoButtonColor = true
 	melt.Parent = gui
-	corner(melt, 74)
-	stroke(melt, Color3.fromRGB(255, 220, 190), 3)
+	corner(melt, 18)
+	stroke(melt, Color3.fromRGB(255, 220, 190), 2)
 
 	local meltSub = label(melt, "", 12, Color3.new(1, 1, 1), Enum.Font.GothamMedium, Enum.TextXAlignment.Center)
 	meltSub.AnchorPoint = Vector2.new(0.5, 1)
@@ -3123,11 +3149,11 @@ function Ui.Mount(playerGui, remotes)
 			meltSub.Text = "Ti servono ancora un attimo"
 			melt.BackgroundColor3 = Color3.fromRGB(120, 130, 145)
 		elseif state.canRebirth then
-			melt.Text = "SCIOLGI"
+			melt.Text = "TIENI PREMUTO"
 			meltSub.Text = "Puoi rinascere"
 			melt.BackgroundColor3 = Color3.fromRGB(255, 170, 50)
 		else
-			melt.Text = state.auto and "AUTO" or "SCIOLGI"
+			melt.Text = state.auto and "AUTO" or "TIENI PREMUTO"
 			meltSub.Text = state.auto and "Tieni premuto lo stesso" or "Tieni premuto"
 			melt.BackgroundColor3 = Color3.fromRGB(255, 122, 64)
 		end
@@ -3222,15 +3248,6 @@ function Ui.Mount(playerGui, remotes)
 		hatchName.TextColor3 = RARITY_COLOR[info.rarity] or INK
 		local mut = info.mutation ~= "normal" and ("  ·  " .. info.mutationName) or ""
 		hatchMeta.Text = info.rarityName .. mut .. "\n" .. Format.Number(info.income) .. "/s\n" .. where
-		for _, child in ipairs(viewport:GetChildren()) do
-			child:Destroy()
-		end
-		local model = Visuals.Build(info.id, info.mutation)
-		model.Parent = viewport
-		local camera = Instance.new("Camera")
-		camera.CFrame = CFrame.lookAt(Vector3.new(1.5, 1.65, -5.4), Vector3.new(0, 1.05, 0))
-		camera.Parent = viewport
-		viewport.CurrentCamera = camera
 		task.delay(2.4, function()
 			if hatchName.Text == info.name then
 				hatch.Visible = false
