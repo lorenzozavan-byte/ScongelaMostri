@@ -636,7 +636,7 @@ local function blank(): BasePart
 	piece.CanCollide = false
 	piece.CanTouch = false
 	piece.CanQuery = false
-	piece.CastShadow = false
+	piece.CastShadow = true
 	piece.TopSurface = Enum.SurfaceType.Smooth
 	piece.BottomSurface = Enum.SurfaceType.Smooth
 	piece.Material = Enum.Material.SmoothPlastic
@@ -720,7 +720,7 @@ local function bake(mesh): MeshPart?
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
-	part.CastShadow = false
+	part.CastShadow = true
 	part.Material = Enum.Material.SmoothPlastic
 	pcall(function()
 		part.DoubleSided = true
@@ -2088,7 +2088,7 @@ local function part(parent, name, size, cf, color, material, collide)
 	piece.CanCollide = collide == true
 	piece.CanQuery = collide == true
 	piece.CanTouch = false
-	piece.CastShadow = false
+	piece.CastShadow = true
 	piece.TopSurface = Enum.SurfaceType.Smooth
 	piece.BottomSurface = Enum.SurfaceType.Smooth
 	piece.Parent = parent
@@ -2127,7 +2127,10 @@ function Map.Build()
 	local lighting = game:GetService("Lighting")
 	lighting.ClockTime = 15.1
 	lighting.Brightness = 2.35
-	lighting.GlobalShadows = false
+	lighting.GlobalShadows = true
+	pcall(function()
+		lighting.ShadowSoftness = 0.35
+	end)
 	lighting.OutdoorAmbient = Color3.fromRGB(186, 204, 222)
 	lighting.Ambient = Color3.fromRGB(150, 162, 178)
 	pcall(function()
@@ -2157,6 +2160,11 @@ function Map.Build()
 
 	part(world, "Neve", Vector3.new(520, 2, 520), CFrame.new(0, -1, 0), Color3.fromRGB(232, 240, 246), Enum.Material.SmoothPlastic, true)
 	part(world, "Piazza", Vector3.new(64, 1, 64), CFrame.new(0, 0.2, 0), Color3.fromRGB(204, 222, 236), Enum.Material.SmoothPlastic, true)
+	local edge = 262
+	part(world, "ConfineNord", Vector3.new(532, 22, 6), CFrame.new(0, 10, -edge), Color3.fromRGB(198, 216, 230), Enum.Material.SmoothPlastic, true)
+	part(world, "ConfineSud", Vector3.new(532, 22, 6), CFrame.new(0, 10, edge), Color3.fromRGB(198, 216, 230), Enum.Material.SmoothPlastic, true)
+	part(world, "ConfineEst", Vector3.new(6, 22, 532), CFrame.new(edge, 10, 0), Color3.fromRGB(198, 216, 230), Enum.Material.SmoothPlastic, true)
+	part(world, "ConfineOvest", Vector3.new(6, 22, 532), CFrame.new(-edge, 10, 0), Color3.fromRGB(198, 216, 230), Enum.Material.SmoothPlastic, true)
 
 	for index = 1, PLOT_COUNT do
 		local angle = (index - 1) * math.pi * 2 / PLOT_COUNT - math.pi / 2
@@ -2251,6 +2259,23 @@ function Map.Build()
 				ice:SetAttribute("HomeY", ice.Size.Y)
 				ice:SetAttribute("HomeZ", ice.Size.Z)
 				ice:SetAttribute("BaseCF", ice.CFrame)
+				local chips = Instance.new("ParticleEmitter")
+				chips.Name = "Schegge"
+				chips.Rate = 0
+				chips.Lifetime = NumberRange.new(0.35, 0.7)
+				chips.Speed = NumberRange.new(2, 6)
+				chips.SpreadAngle = Vector2.new(25, 25)
+				chips.Size = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.28),
+					NumberSequenceKeypoint.new(1, 0),
+				})
+				chips.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.1),
+					NumberSequenceKeypoint.new(1, 1),
+				})
+				chips.Color = ColorSequence.new(Color3.fromRGB(236, 248, 255))
+				chips.LightEmission = 0.2
+				chips.Parent = ice
 				table.insert(iceParts, ice)
 			end
 		end
@@ -2370,6 +2395,8 @@ function Map.Refresh(plot, data)
 			local model = Visuals.Build(entry.id, entry.mut)
 			model:SetAttribute("Bob", true)
 			model:SetAttribute("Phase", index * 0.7)
+			model:SetAttribute("Pop", os.clock())
+			model:SetAttribute("BaseScale", model:GetScale())
 			CollectionService:AddTag(model, "BobMonster")
 			Visuals.Place(model, pad.cf)
 			local home = model:GetPivot()
@@ -2408,8 +2435,16 @@ function Map.SetMeltVisual(plot, bar: number, activeIndex: number)
 		if index == activeIndex then
 			newY = math.max(hy * 0.18, hy * (1 - 0.5 * math.clamp(bar, 0, 1)))
 		end
+		local wobble = 0
+		if index == activeIndex and bar > 0 then
+			wobble = math.sin(os.clock() * 16) * 0.05 * bar
+		end
 		ice.Size = Vector3.new(hx, newY, hz)
-		ice.CFrame = base * CFrame.new(0, (newY - hy) / 2, 0)
+		ice.CFrame = base * CFrame.new(0, (newY - hy) / 2, 0) * CFrame.Angles(wobble, 0, wobble * 0.6)
+		local chips = ice:FindFirstChild("Schegge")
+		if chips and chips:IsA("ParticleEmitter") then
+			chips.Rate = (index == activeIndex and bar > 0) and 16 or 0
+		end
 	end
 end
 
@@ -2602,7 +2637,17 @@ RunService.RenderStepped:Connect(function()
 			local home = model:GetAttribute("Home")
 			if typeof(home) == "CFrame" then
 				local phase = model:GetAttribute("Phase") or 0
-				model:PivotTo(home * CFrame.new(0, math.sin(now * 2.2 + phase) * 0.16, 0))
+				local bob = math.sin(now * 2.2 + phase) * 0.16
+				local pop = model:GetAttribute("Pop")
+				local scale = model:GetAttribute("BaseScale") or 1
+				if typeof(pop) == "number" then
+					local t = math.clamp((now - pop) / 0.45, 0, 1)
+					local shown = scale * (0.15 + 0.85 * (1 - (1 - t) * (1 - t)))
+					pcall(function()
+						model:ScaleTo(shown)
+					end)
+				end
+				model:PivotTo(home * CFrame.new(0, bob, 0))
 			end
 		end
 	end
