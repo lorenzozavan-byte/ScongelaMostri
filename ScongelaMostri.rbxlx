@@ -119170,8 +119170,8 @@ function Map.Build()
 	atmosphere.Parent = lighting
 	local grade = lighting:FindFirstChild("Grade") or Instance.new("ColorCorrectionEffect")
 	grade.Name = "Grade"
-	grade.Saturation = 0.08
-	grade.Contrast = 0.05
+	grade.Saturation = 0.28
+	grade.Contrast = 0.08
 	grade.Brightness = 0.02
 	grade.TintColor = Color3.fromRGB(255, 250, 246)
 	grade.Parent = lighting
@@ -119259,7 +119259,72 @@ function Map.Build()
 		markSpin(ring, 0.35 + index * 0.2)
 	end
 
-	local sign = part(world, "Insegna", Vector3.new(28, 8, 1.2), CFrame.lookAt(Vector3.new(0, 9, -28), Vector3.new(0, 6, 0)), Color3.fromRGB(18, 32, 58), Enum.Material.SmoothPlastic, false)
+	local function shop(offset: Vector3, wallColor: Color3, roofColor: Color3, doorColor: Color3)
+		local origin = CFrame.new(offset)
+		part(world, "Negozio", Vector3.new(18, 14, 16), origin * CFrame.new(0, 8, 0), wallColor, Enum.Material.SmoothPlastic, true)
+		part(world, "Tetto", Vector3.new(20, 1.4, 18), origin * CFrame.new(0, 15.6, 0), roofColor, Enum.Material.SmoothPlastic, true)
+		local left = Instance.new("WedgePart")
+		left.Name = "Falda"
+		left.Size = Vector3.new(18, 4, 10)
+		left.CFrame = origin * CFrame.new(0, 17.2, -4.2) * CFrame.Angles(0, math.rad(180), 0)
+		left.Color = roofColor
+		left.Material = Enum.Material.SmoothPlastic
+		left.Anchored = true
+		left.Parent = world
+		local right = left:Clone()
+		right.CFrame = origin * CFrame.new(0, 17.2, 4.2)
+		right.Parent = world
+		part(world, "Porta", Vector3.new(4.2, 7.5, 0.4), origin * CFrame.new(0, 4.2, -8.1), doorColor, Enum.Material.SmoothPlastic, false)
+		for _, x in ipairs({ -5, 5 }) do
+			local window = part(world, "Finestra", Vector3.new(3.2, 3.2, 0.3), origin * CFrame.new(x, 9, -8.15), Color3.fromRGB(210, 245, 255), Enum.Material.Glass, false)
+			window.Transparency = 0.25
+		end
+		local signBoard = part(world, "Targa", Vector3.new(8, 2.2, 0.4), origin * CFrame.new(0, 13.2, -8.3), Color3.fromRGB(255, 244, 220), Enum.Material.SmoothPlastic, false)
+		billboard(signBoard, offset.X < 0 and "NEGOZIO" or "UOVA", UDim2.fromOffset(140, 36), Vector3.new(0, 0, 0), Color3.fromRGB(30, 36, 58))
+	end
+	shop(Vector3.new(-36, 0, -6), Color3.fromRGB(255, 186, 72), Color3.fromRGB(86, 120, 196), Color3.fromRGB(214, 64, 72))
+	shop(Vector3.new(36, 0, -6), Color3.fromRGB(255, 126, 176), Color3.fromRGB(126, 86, 196), Color3.fromRGB(64, 196, 140))
+
+	for index = 1, 9 do
+		local angle = math.rad(-150 + index * 18)
+		local radius = 78 + (index % 3) * 8
+		local height = 10 + (index % 4) * 6
+		local hill = part(world, "Collina", Vector3.new(22, height, 18), CFrame.new(math.cos(angle) * radius, height / 2 - 1, math.sin(angle) * radius - 20), Color3.fromRGB(120 + index * 8, 196, 110), Enum.Material.Grass, true)
+		hill.CFrame = hill.CFrame * CFrame.Angles(0, angle, 0)
+		local top = part(world, "Cima", Vector3.new(16, 6, 12), hill.CFrame * CFrame.new(0, height / 2 + 2, 0), Color3.fromRGB(86, 176, 96), Enum.Material.Grass, true)
+		local tree = part(world, "AlberoPiazza", Vector3.new(7, 7, 7), top.CFrame * CFrame.new(0, 6, 0), Color3.fromRGB(70, 200, 90), Enum.Material.Grass, false)
+		tree.Shape = Enum.PartType.Ball
+	end
+
+	for index = 1, 7 do
+		local x = -28 + index * 8
+		local fall = part(world, "Cascata", Vector3.new(3.2, 16, 0.8), CFrame.new(x, 9, -48), Color3.fromRGB(150, 220, 255), Enum.Material.Glass, false)
+		fall.Transparency = 0.35
+		local drop = Instance.new("ParticleEmitter")
+		drop.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		drop.Rate = 12
+		drop.Lifetime = NumberRange.new(0.8, 1.3)
+		drop.Speed = NumberRange.new(6, 9)
+		drop.EmissionDirection = Enum.NormalId.Bottom
+		drop.Size = NumberSequence.new(0.6, 0.1)
+		drop.Transparency = NumberSequence.new(0.2, 1)
+		drop.Color = ColorSequence.new(Color3.fromRGB(220, 245, 255))
+		drop.Parent = fall
+	end
+	part(world, "Vasca", Vector3.new(64, 1.2, 10), CFrame.new(0, 0.8, -48), Color3.fromRGB(90, 170, 210), Enum.Material.Glass, true).Transparency = 0.3
+
+	for index = 1, 16 do
+		local balloon = part(world, "Palloncino", Vector3.new(1.6, 2, 1.6), CFrame.new(-40 + (index % 8) * 11, 18 + (index % 3) * 2, -30 + math.floor(index / 8) * 8), Color3.fromHSV(index / 16, 0.65, 1), Enum.Material.SmoothPlastic, false)
+		balloon.Shape = Enum.PartType.Ball
+		markFloat(balloon, 0.7)
+	end
+
+	for index = 1, 24 do
+		local coin = part(world, "Moneta", Vector3.new(0.25, 1.3, 1.3), CFrame.new(-10 + (index % 8) * 2.6, 1.15, 8 + math.floor(index / 8) * 2.2) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 196, 48), Enum.Material.Metal, false)
+		coin.Shape = Enum.PartType.Cylinder
+	end
+
+	local sign = part(world, "Insegna", Vector3.new(28, 8, 1.2), CFrame.lookAt(Vector3.new(0, 12, -24), Vector3.new(0, 8, 0)), Color3.fromRGB(18, 32, 58), Enum.Material.SmoothPlastic, false)
 	local surface = Instance.new("SurfaceGui")
 	surface.Face = Enum.NormalId.Front
 	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -120496,7 +120561,7 @@ return Ui
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">4691652</Color3uint8>
+          <Color3uint8 name="Color3uint8">4757188</Color3uint8>
           <token name="Material">1568</token>
           <Vector3 name="Orientation">
             <X>0</X>
@@ -120524,7 +120589,7 @@ return Ui
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">15595002</Color3uint8>
+          <Color3uint8 name="Color3uint8">15529210</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Orientation">
             <X>0</X>
@@ -120579,8 +120644,8 @@ return Ui
           <string name="Name">Cristallo</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">7920639</Color3uint8>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">7920895</Color3uint8>
           <token name="Material">288</token>
           <Vector3 name="Position">
             <X>0</X>
@@ -120598,11 +120663,771 @@ return Ui
       </Item>
       <Item class="Part" referent="25">
         <Properties>
+          <string name="Name">Negozio</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">16759368</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-36</X>
+            <Y>8</Y>
+            <Z>-6</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>18</X>
+            <Y>14</Y>
+            <Z>16</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="26">
+        <Properties>
+          <string name="Name">Tetto</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">5667012</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-36</X>
+            <Y>15.6</Y>
+            <Z>-6</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>20</X>
+            <Y>1.4</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="27">
+        <Properties>
+          <string name="Name">Porta</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">14041160</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-36</X>
+            <Y>4.2</Y>
+            <Z>-14.1</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>4.2</X>
+            <Y>7.5</Y>
+            <Z>0.4</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="28">
+        <Properties>
+          <string name="Name">Negozio</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">16744112</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>36</X>
+            <Y>8</Y>
+            <Z>-6</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>18</X>
+            <Y>14</Y>
+            <Z>16</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="29">
+        <Properties>
+          <string name="Name">Tetto</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">8279748</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>36</X>
+            <Y>15.6</Y>
+            <Z>-6</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>20</X>
+            <Y>1.4</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="30">
+        <Properties>
+          <string name="Name">Porta</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">4244620</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>36</X>
+            <Y>4.2</Y>
+            <Z>-14.1</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>4.2</X>
+            <Y>7.5</Y>
+            <Z>0.4</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="31">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>-67.54998</X>
+            <Y>4</Y>
+            <Z>-59</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>10</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="32">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>-57.54523</X>
+            <Y>7</Y>
+            <Z>-83.91045</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>16</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="33">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>-38.233246</X>
+            <Y>10</Y>
+            <Z>-105.873276</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>22</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="34">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>-8.15322</X>
+            <Y>13</Y>
+            <Z>-97.57271</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>28</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="35">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>17.880405</X>
+            <Y>4</Y>
+            <Z>-104.1207</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>10</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="36">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>47</X>
+            <Y>7</Y>
+            <Z>-101.40639</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>16</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="37">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>57.965298</X>
+            <Y>10</Y>
+            <Z>-72.192184</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>22</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="38">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>78.56491</X>
+            <Y>13</Y>
+            <Z>-54.97935</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>28</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="39">
+        <Properties>
+          <string name="Name">Collina</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">true</bool>
+          <Color3uint8 name="Color3uint8">9225326</Color3uint8>
+          <token name="Material">1280</token>
+          <Vector3 name="Position">
+            <X>93.48506</X>
+            <Y>4</Y>
+            <Z>-29.825676</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>22</X>
+            <Y>10</Y>
+            <Z>18</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="40">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>-28</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="41">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>-20</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="42">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>-12</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="43">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>-4</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="44">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>4</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="45">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>12</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="46">
+        <Properties>
+          <string name="Name">Cascata</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">9886975</Color3uint8>
+          <token name="Material">1568</token>
+          <Vector3 name="Position">
+            <X>20</X>
+            <Y>9</Y>
+            <Z>-48</Z>
+          </Vector3>
+          <Vector3 name="size">
+            <X>3.2</X>
+            <Y>16</Y>
+            <Z>0.8</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0.35</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="47">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">5263580</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-40</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="48">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">13589212</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-26</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="49">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">16737500</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-12</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="50">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">5271260</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>2</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="51">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">13596892</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>16</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="52">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">16745180</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>30</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="53">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">5278940</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-40</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="54">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">13604572</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-26</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="55">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">16752860</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>-12</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="56">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">5286620</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>2</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="57">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">13612252</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>16</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="58">
+        <Properties>
+          <string name="Name">Palloncino</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <bool name="CanCollide">false</bool>
+          <Color3uint8 name="Color3uint8">16760540</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="Position">
+            <X>30</X>
+            <Y>20</Y>
+            <Z>-28</Z>
+          </Vector3>
+          <token name="shape">0</token>
+          <Vector3 name="size">
+            <X>1.6</X>
+            <Y>2</Y>
+            <Z>1.6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">0</float>
+        </Properties>
+      </Item>
+      <Item class="Part" referent="59">
+        <Properties>
           <string name="Name">Base1</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>0.000000000000009184851</X>
@@ -120618,58 +121443,13 @@ return Ui
           <float name="Transparency">0</float>
         </Properties>
       </Item>
-      <Item class="Part" referent="26">
-        <Properties>
-          <string name="Name">Ghiaccio0</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>0.000000000000008205134</X>
-            <Y>2.6</Y>
-            <Z>-134</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="27">
-        <Properties>
-          <string name="Name">Lampada0</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>0.000000000000003796405</X>
-            <Y>8</Y>
-            <Z>-62</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="28">
+      <Item class="Part" referent="60">
         <Properties>
           <string name="Name">Base2</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>129.90381</X>
@@ -120685,58 +121465,13 @@ return Ui
           <float name="Transparency">0</float>
         </Properties>
       </Item>
-      <Item class="Part" referent="29">
-        <Properties>
-          <string name="Name">Ghiaccio1</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>116.0474</X>
-            <Y>2.6</Y>
-            <Z>-67</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="30">
-        <Properties>
-          <string name="Name">Lampada1</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>53.693577</X>
-            <Y>8</Y>
-            <Z>-31</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="31">
+      <Item class="Part" referent="61">
         <Properties>
           <string name="Name">Base3</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>129.90381</X>
@@ -120752,58 +121487,13 @@ return Ui
           <float name="Transparency">0</float>
         </Properties>
       </Item>
-      <Item class="Part" referent="32">
-        <Properties>
-          <string name="Name">Ghiaccio2</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>116.0474</X>
-            <Y>2.6</Y>
-            <Z>67</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="33">
-        <Properties>
-          <string name="Name">Lampada2</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>53.693577</X>
-            <Y>8</Y>
-            <Z>31</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="34">
+      <Item class="Part" referent="62">
         <Properties>
           <string name="Name">Base4</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>0.000000000000009184851</X>
@@ -120819,58 +121509,13 @@ return Ui
           <float name="Transparency">0</float>
         </Properties>
       </Item>
-      <Item class="Part" referent="35">
-        <Properties>
-          <string name="Name">Ghiaccio3</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>0.000000000000008205134</X>
-            <Y>2.6</Y>
-            <Z>134</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="36">
-        <Properties>
-          <string name="Name">Lampada3</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>0.000000000000003796405</X>
-            <Y>8</Y>
-            <Z>62</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="37">
+      <Item class="Part" referent="63">
         <Properties>
           <string name="Name">Base5</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>-129.90381</X>
@@ -120886,58 +121531,13 @@ return Ui
           <float name="Transparency">0</float>
         </Properties>
       </Item>
-      <Item class="Part" referent="38">
-        <Properties>
-          <string name="Name">Ghiaccio4</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>-116.0474</X>
-            <Y>2.6</Y>
-            <Z>67</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="39">
-        <Properties>
-          <string name="Name">Lampada4</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>-53.693577</X>
-            <Y>8</Y>
-            <Z>31</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="40">
+      <Item class="Part" referent="64">
         <Properties>
           <string name="Name">Base6</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14937589</Color3uint8>
+          <Color3uint8 name="Color3uint8">15002868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="Position">
             <X>-129.90381</X>
@@ -120948,281 +121548,6 @@ return Ui
             <X>62</X>
             <Y>1</Y>
             <Z>46</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="41">
-        <Properties>
-          <string name="Name">Ghiaccio5</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">12247285</Color3uint8>
-          <token name="Material">1536</token>
-          <Vector3 name="Position">
-            <X>-116.0474</X>
-            <Y>2.6</Y>
-            <Z>-67</Z>
-          </Vector3>
-          <Vector3 name="size">
-            <X>3.2</X>
-            <Y>3.2</Y>
-            <Z>3.2</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0.12</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="42">
-        <Properties>
-          <string name="Name">Lampada5</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">16766584</Color3uint8>
-          <token name="Material">288</token>
-          <Vector3 name="Position">
-            <X>-53.693577</X>
-            <Y>8</Y>
-            <Z>-31</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>1.3</X>
-            <Y>1.3</Y>
-            <Z>1.3</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="43">
-        <Properties>
-          <string name="Name">Albero0</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>42</X>
-            <Y>6.2</Y>
-            <Z>0</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="44">
-        <Properties>
-          <string name="Name">Albero1</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>95.464005</X>
-            <Y>6.2</Y>
-            <Z>69.35866</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="45">
-        <Properties>
-          <string name="Name">Albero2</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>12.978714</X>
-            <Y>6.2</Y>
-            <Z>39.944374</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="46">
-        <Properties>
-          <string name="Name">Albero3</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>-36.464005</X>
-            <Y>6.2</Y>
-            <Z>112.22467</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="47">
-        <Properties>
-          <string name="Name">Albero4</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>-33.978714</X>
-            <Y>6.2</Y>
-            <Z>24.686981</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="48">
-        <Properties>
-          <string name="Name">Albero5</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>-118</X>
-            <Y>6.2</Y>
-            <Z>0.000000000000014450833</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="49">
-        <Properties>
-          <string name="Name">Albero6</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>-33.978714</X>
-            <Y>6.2</Y>
-            <Z>-24.686981</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="50">
-        <Properties>
-          <string name="Name">Albero7</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>-36.464005</X>
-            <Y>6.2</Y>
-            <Z>-112.22467</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="51">
-        <Properties>
-          <string name="Name">Albero8</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>12.978714</X>
-            <Y>6.2</Y>
-            <Z>-39.944374</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">0</float>
-        </Properties>
-      </Item>
-      <Item class="Part" referent="52">
-        <Properties>
-          <string name="Name">Albero9</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <bool name="CanCollide">true</bool>
-          <Color3uint8 name="Color3uint8">14084323</Color3uint8>
-          <token name="Material">1280</token>
-          <Vector3 name="Position">
-            <X>95.464005</X>
-            <Y>6.2</Y>
-            <Z>-69.35866</Z>
-          </Vector3>
-          <token name="shape">0</token>
-          <Vector3 name="size">
-            <X>5.5</X>
-            <Y>5.5</Y>
-            <Z>5.5</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">0</float>
